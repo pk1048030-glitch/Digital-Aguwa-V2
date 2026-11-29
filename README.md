@@ -19,3 +19,7 @@ For demo access use `9631252114` / `password`, or create a temporary account. Ne
 ## Before any public production release
 
 Replace demo authentication and PINs with server-side authentication and authorization; add durable encrypted storage, consent, access controls, abuse protection, privacy policy and account deletion; remove or replace sample data; validate legal age and applicable regulations; implement real verification and audit logs; complete localization and accessibility testing; and test signed builds on real devices. Any AI integration needs an authenticated backend, consent, data-minimization and appropriate safeguards. Do not embed API keys in an APK. Use a unique application ID and production signing key before distributing through an app store.
+
+## Downloading the demo APK
+
+A downloadable, debug-signed demo APK is published under [GitHub Releases](../../releases). Open the latest **demo prerelease** and download `Digital-Aguwa-demo-debug.apk` from **Assets**. Android may ask for permission to install apps from your browser or file manager. If an older build has a different signing key, Android may reject the update; uninstalling it removes its data. Never treat this APK as a production release.
