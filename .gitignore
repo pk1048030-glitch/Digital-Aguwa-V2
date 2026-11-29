@@ -16,3 +16,8 @@
 local.properties
 .env
 debug.keystore
+
+# Never commit signing keys or generated APKs
+*.jks
+*.keystore
+.build-outputs/

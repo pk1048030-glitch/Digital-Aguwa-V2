@@ -1,0 +1,40 @@
+name: Publish downloadable demo APK
+
+# Publish only when this release workflow is changed on the demo branch.
+on:
+  push:
+    branches:
+      - arena/427568d6-digital-aguwa-v2
+    paths:
+      - .github/workflows/publish-demo.yml
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Install Android SDK
+        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Build demo APK
+        run: gradle :app:assembleDebug --no-daemon --no-parallel --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g
+      - name: Create demo prerelease with APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="demo-${GITHUB_SHA:0:12}"
+          cp app/build/outputs/apk/debug/app-debug.apk Digital-Aguwa-demo-debug.apk
+          gh release create "$tag" Digital-Aguwa-demo-debug.apk \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Digital Aguwa demo ($tag)" \
+            --notes "Demo/debug APK only. Not a production release: do not enter real personal information. Authentication, PINs and storage are not secure or persistent. This APK is debug-signed; replacing an older differently signed APK may require uninstalling it first, which deletes its data."

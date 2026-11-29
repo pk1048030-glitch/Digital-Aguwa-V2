@@ -1,21 +1,25 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Digital Aguwa (Android demo)
 
-# Run and deploy your AI Studio app
+**Prototype only — not suitable for real users or personal data.** Accounts and profiles are held in memory, are lost when the app process or activity is recreated, and are not synchronized. Login and PINs are demo UI, not security. The sample profiles are fictional. The matching score is an illustration based only on location fields, not AI or a compatibility assessment. Hindi translation is incomplete.
 
-This contains everything you need to run your app locally.
+## Build and test
 
-View your app in AI Studio: https://ai.studio/apps/3ef0aec5-a4fa-4005-882b-2c2554af7945
+Use Android Studio with JDK 17, Android SDK Platform 36, Build Tools 36.0.0 and Gradle 9.3.1. Open the project or run:
 
-## Run Locally
+```sh
+gradle :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest :app:lintDebug
+```
 
-**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
+No API key or custom debug keystore is required. The release APK is unsigned by default. To sign it, supply all four environment variables `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in a secure build environment. Never commit the keystore or passwords. A signed APK alone does not make this demo production-ready.
 
+GitHub Actions runs the build, unit tests and lint on pushes and pull requests, and uploads a **debug demo APK** as a workflow artifact. It does not publish to Google Play or create a production release.
 
-1. Open Android Studio
-2. Select **Open** and choose the directory containing this project
-3. Allow Android Studio to fix any incompatibilities as it imports the project.
-4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
-5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
-6. Run the app on an emulator or physical device
+For demo access use `9631252114` / `password`, or create a temporary account. Never use a real password. Registration currently saves only name, phone and password in memory; other fields are not saved.
+
+## Before any public production release
+
+Replace demo authentication and PINs with server-side authentication and authorization; add durable encrypted storage, consent, access controls, abuse protection, privacy policy and account deletion; remove or replace sample data; validate legal age and applicable regulations; implement real verification and audit logs; complete localization and accessibility testing; and test signed builds on real devices. Any AI integration needs an authenticated backend, consent, data-minimization and appropriate safeguards. Do not embed API keys in an APK. Use a unique application ID and production signing key before distributing through an app store.
+
+## Downloading the demo APK
+
+A downloadable, debug-signed demo APK is published under [GitHub Releases](../../releases). Open the latest **demo prerelease** and download `Digital-Aguwa-demo-debug.apk` from **Assets**. Android may ask for permission to install apps from your browser or file manager. If an older build has a different signing key, Android may reject the update; uninstalling it removes its data. Never treat this APK as a production release.
