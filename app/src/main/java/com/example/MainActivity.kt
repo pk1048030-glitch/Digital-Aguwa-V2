@@ -39,15 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.ui.theme.*
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.json.JSONObject
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.io.OutputStreamWriter
-import java.net.HttpURLConnection
-import java.net.URL
 
 // ==========================
 // DATA MODELS & DEMO STATE
@@ -71,7 +63,7 @@ data class Candidate(
     val panchayat: String,
     val village: String,
     val registeredBy: String = "Pankaj Kumar", // Active Mediator
-    val isVerified: Boolean = true
+    val isVerified: Boolean = false
 )
 
 // Seed list of initial hyper-local candidate profiles matching rural Tier-2/3 criteria
@@ -86,7 +78,7 @@ val initialCandidates = listOf(
         education = "BA B.Ed (Preparing for State Teacher exam)",
         occupation = "Primary School Educator / Sewing Kendra Coordinator",
         bio = "Simple and values-driven girl raised under religious rural traditions. Skilled in local folk songs, organic kitchen gardening, and Madhubani canvas paintings. Strongly believes in supporting joint-family values.",
-        phone = "+91 94711 50293",
+        phone = "Demo contact only",
         familyDetails = "Father is High School Principal, Mother handles dairy-farm. Ancestral home: Konar village.",
         passcode = "1234",
         zila = "Rohtas",
@@ -104,7 +96,7 @@ val initialCandidates = listOf(
         education = "B.Sc Agriculture (Dr. Rajendra Prasad Central Uni)",
         occupation = "Co-Owner, Village Farm Services & Agro-Cooperative",
         bio = "Disciplined youth combining modern agriculture with strict cultural values. Assists the local Panchayat in crop-rotation models. Looking for a family-first partner from Rohtas/Patna zila.",
-        phone = "+91 74823 11842",
+        phone = "Demo contact only",
         familyDetails = "Father retired local registrar, Elder brother works in block office. 6 Bigha ancestral cropland.",
         passcode = "5678",
         zila = "Rohtas",
@@ -122,7 +114,7 @@ val initialCandidates = listOf(
         education = "B.Sc Nursing (Gaya College of Nursing)",
         occupation = "Community Health Nurse (Contractual)",
         bio = "Dedicated and kind, loves community volunteering and traditional family gatherings. Extremely respectful of elders, enjoys traditional sweets preparation and local festivals.",
-        phone = "+91 88921 54673",
+        phone = "Demo contact only",
         familyDetails = "Father runs local grain warehouse (arhatiya), two younger brothers studying in Patna.",
         passcode = "1111",
         zila = "Rohtas",
@@ -140,7 +132,7 @@ val initialCandidates = listOf(
         education = "M.B.A (Rural Management, Patna)",
         occupation = "District Co-operative Bank Associate Manager",
         bio = "Wants to remain rooted in rural traditions, serving Patna/Rohtas farmer societies. Extremely peaceful daily routine, loves livestock rearing and state volleyball. Respects family hierarchies.",
-        phone = "+91 99312 88471",
+        phone = "Demo contact only",
         familyDetails = "Father is cooperative society head, maternal uncle is Panchayat Ward member in Amhara.",
         passcode = "2222",
         zila = "Patna",
@@ -158,7 +150,7 @@ val initialCandidates = listOf(
         education = "MA Sanskrit (Gaya College of Arts)",
         occupation = "Sanskrit Shala Teacher / Home Tutor",
         bio = "Very pious and tranquil soul, believes in Vedic traditions, reads scriptures, and conducts local spiritual bhajan sessions with rural matriarchs. Seeking an equivalent traditional groom.",
-        phone = "+91 82914 22019",
+        phone = "Demo contact only",
         familyDetails = "Father is renowned local temple priest, mother handles family dairy. 3 elder married sisters.",
         passcode = "4321",
         zila = "Patna",
@@ -252,7 +244,10 @@ fun MainContentScreen() {
                 currentScreen = "language_selection"
             },
             onRegisterUser = { phone, name, pass ->
-                registeredUsers[phone] = Pair(name, pass)
+                if (registeredUsers.containsKey(phone)) false else {
+                    registeredUsers[phone] = Pair(name, pass)
+                    true
+                }
             }
         )
         "language_selection" -> LanguageSelectionScreen(
@@ -281,6 +276,13 @@ fun MainContentScreen() {
                         selectedLanguage = selectedLanguage,
                         activeMediatorName = loggedInUserName,
                         onLogout = {
+                            unlockedCandidateIds.clear()
+                            candidateToUnlock = null
+                            matchCandidateA = null
+                            matchCandidateB = null
+                            candidatesList.clear()
+                            candidatesList.addAll(initialCandidates)
+                            currentTab = "dashboard"
                             currentScreen = "login"
                             Toast.makeText(context, Localizer.translate("logout_msg", selectedLanguage), Toast.LENGTH_SHORT).show()
                         }
@@ -307,7 +309,9 @@ fun MainContentScreen() {
                                 unlockedIds = unlockedCandidateIds,
                                 onTriggerUnlock = { candidateToUnlock = it },
                                 onAddToMatchAB = { selected, slot ->
-                                    if (slot == "A") {
+                                    if ((slot == "A" && selected.gender != "Bride") || (slot == "B" && selected.gender != "Groom")) {
+                                        Toast.makeText(context, "Please select the correct profile type for this slot", Toast.LENGTH_SHORT).show()
+                                    } else if (slot == "A") {
                                         matchCandidateA = selected
                                         Toast.makeText(context, "Slot A set: ${selected.name}", Toast.LENGTH_SHORT).show()
                                     } else {
@@ -335,7 +339,7 @@ fun MainContentScreen() {
                         onUnlockSuccess = {
                             unlockedCandidateIds.add(candidate.id)
                             candidateToUnlock = null
-                            val successUnlockMsg = if (selectedLanguage == "hi") "🔓 ${candidate.name} के लिए गोपनीयता शील्ड सफलतापूर्वक अनलॉक की गई!" else "🔓 Privacy Shield Unlocked successfully for ${candidate.name}!"
+                            val successUnlockMsg = if (selectedLanguage == "hi") "🔓 ${candidate.name} के लिए गोपनीयता शील्ड सफलतापूर्वक अनलॉक की गई!" else "Demo details displayed for ${candidate.name}"
                             Toast.makeText(context, successUnlockMsg, Toast.LENGTH_LONG).show()
                         }
                     )
@@ -467,7 +471,7 @@ fun AguwaHeader(
                             Spacer(modifier = Modifier.height(2.dp))
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text(
-                                    text = "03",
+                                    text = "0",
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
@@ -586,7 +590,7 @@ fun CustomBottomBar(
                 unselectedTextColor = SageText,
                 indicatorColor = LightTeal
             ),
-            icon = { Icon(imageVector = Icons.Default.Star, contentDescription = "AI Match") },
+            icon = { Icon(imageVector = Icons.Default.Star, contentDescription = "Demo Match") },
             label = { Text(Localizer.translate("sanskriti_ai", selectedLanguage), fontWeight = FontWeight.Bold, fontSize = 11.sp) }
         )
     }
@@ -674,9 +678,9 @@ fun MediatorDashboard(
                     )
 
                     DashboardStatCard(
-                        title = if (selectedLanguage == "hi") "सत्यापित और सक्रिय" else "Verified & Live",
+                        title = if (selectedLanguage == "hi") "सत्यापित प्रोफाइल" else "Verified profiles",
                         metric = "${candidates.count { it.isVerified }}",
-                        subtitle = if (selectedLanguage == "hi") "🔑 १००% पासकोड-सुरक्षित" else "🔑 100% Passcode-Shield",
+                        subtitle = if (selectedLanguage == "hi") "केवल डेमो; सत्यापन नहीं" else "Demo only; not verified",
                         modifier = Modifier.weight(1f),
                         color = Color.White,
                         borderColor = SageBorder
@@ -879,6 +883,7 @@ fun AddCandidateForm(
     onSubmit: (Candidate) -> Unit
 ) {
     val scrollState = rememberScrollState()
+    val context = LocalContext.current
 
     var name by remember { mutableStateOf("") }
     var gender by remember { mutableStateOf("Bride") }
@@ -949,7 +954,7 @@ fun AddCandidateForm(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "LOCKED BY DEFAULT: For safety in rural areas, the candidate's exact bio, phone, and photos are locked by a 4-digit passcode you establish below. They are hidden unless a verified suitor enters this exact PIN.",
+                    text = "DEMO ONLY: The PIN is a visual demonstration, not security. Never enter real personal information. Data is temporary.",
                     fontSize = 12.sp,
                     color = SageText,
                     fontWeight = FontWeight.Bold,
@@ -1209,7 +1214,7 @@ fun AddCandidateForm(
             value = bio,
             onValueChange = { bio = it },
             label = { Text("Biodata Description (Family Values & Lifestyle)") },
-            placeholder = { Text("Describe family customs, daily lifestyle, and general character values for AI Sanskriti matching.") },
+            placeholder = { Text("Fictional demo description only.") },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(100.dp),
@@ -1222,7 +1227,7 @@ fun AddCandidateForm(
         OutlinedTextField(
             value = phone,
             onValueChange = { phone = it },
-            label = { Text("Suitor Contact Phone (SECURE - LOCKED)") },
+            label = { Text("Demo contact phone") },
             placeholder = { Text("+91 98XXX XXXXX") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -1234,7 +1239,7 @@ fun AddCandidateForm(
         OutlinedTextField(
             value = familyDetails,
             onValueChange = { familyDetails = it },
-            label = { Text("Detailed Family Background (SECURE - LOCKED)") },
+            label = { Text("Demo family background") },
             placeholder = { Text("e.g. Father retired registrar, family owns 5 Bigha crop fields.") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
@@ -1244,7 +1249,7 @@ fun AddCandidateForm(
 
         // SECURITY PIN DESIGNATION - Vibrant Theme styling
         Text(
-            text = "PRIVACY SECURITY PIN",
+            text = "DEMO PIN (NOT SECURE)",
             fontWeight = FontWeight.ExtraBold,
             fontSize = 11.sp,
             color = DeepTeal,
@@ -1255,7 +1260,7 @@ fun AddCandidateForm(
 
         OutlinedTextField(
             value = passcode,
-            onValueChange = { if (it.length <= 4) passcode = it },
+            onValueChange = { if (it.length <= 4 && it.all { char -> char in '0'..'9' }) passcode = it },
             label = { Text("Establish 4-Digit Passcode") },
             placeholder = { Text("e.g. 5678") },
             modifier = Modifier.fillMaxWidth(),
@@ -1271,21 +1276,22 @@ fun AddCandidateForm(
 
         Button(
             onClick = {
-                if (name.isBlank() || phone.isBlank() || passcode.length != 4) {
-                    // Quick validations
+                val error = validateCandidate(name, phone, age, passcode)
+                if (error != null) {
+                    Toast.makeText(context, error, Toast.LENGTH_LONG).show()
                     return@Button
                 }
                 val newCandidate = Candidate(
-                    id = System.currentTimeMillis().toString(),
+                    id = java.util.UUID.randomUUID().toString(),
                     name = name,
                     gender = gender,
-                    age = age.toIntOrNull() ?: 24,
+                    age = age.toInt(),
                     height = height,
                     caste = caste,
                     education = education,
                     occupation = occupation,
                     bio = bio,
-                    phone = phone,
+                    phone = phone.trim(),
                     familyDetails = familyDetails,
                     passcode = passcode,
                     zila = zila,
@@ -1301,7 +1307,7 @@ fun AddCandidateForm(
             colors = ButtonDefaults.buttonColors(containerColor = DeepTeal, contentColor = Color.White),
             shape = RoundedCornerShape(24.dp)
         ) {
-            Text("Publish Candidates Live (Verified)", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text("Add demo profile (not verified)", fontSize = 15.sp, fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.height(40.dp))
@@ -1706,7 +1712,7 @@ fun CandidateSearchCard(
                     )
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                if (candidate.isVerified) Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
                         contentDescription = "Verified Status",
@@ -1859,7 +1865,7 @@ fun CandidateSearchCard(
                                 color = Color(0xFFDC2626)
                             )
                             Text(
-                                text = "Secure Passcode required to reveal phone & family bio.",
+                                text = "Enter the demo PIN to display the sample details.",
                                 fontSize = 9.sp,
                                 color = Color(0xFF991B1B)
                             )
@@ -2033,22 +2039,6 @@ fun PasscodeUnlockDialog(
                     }
                 }
 
-                // Help hint panel containing code for testing
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color(0xFFE2F1F8), RoundedCornerShape(8.dp))
-                        .padding(8.dp)
-                ) {
-                    Text(
-                        text = "💡 TESTING KEY HINT: The designated code for ${candidate.name} is [ ${candidate.passcode} ]. Enter this key on the pad below to simulate successful unlock.",
-                        fontSize = 10.sp,
-                        color = Color(0xFF0D47A1),
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
-                }
-
                 // Grid 1-9 & Clear & Submit Keypad (Responsive Custom Buttons >= 48dp target)
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -2141,6 +2131,9 @@ fun AICompatibilityScreen(
     var explanationCulture by remember { mutableStateOf("") }
     var isLiveAIUsed by remember { mutableStateOf(false) }
 
+    // Discard the old result whenever either selected profile changes.
+    LaunchedEffect(selectedA?.id, selectedB?.id) { matchScore = null }
+
     // Dropdown pickers state
     var pickerAExpanded by remember { mutableStateOf(false) }
     var pickerBExpanded by remember { mutableStateOf(false) }
@@ -2164,7 +2157,7 @@ fun AICompatibilityScreen(
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 Text(
-                    text = "🌸 AI \"SANSKRITI\" COMPATIBILITY MATCH",
+                    text = "🌸 DEMO \"SANSKRITI\" MATCH",
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 12.sp,
                     color = DeepTeal,
@@ -2172,7 +2165,7 @@ fun AICompatibilityScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Powered by Google Gemini 3.5. Reads candidate personal values, community background, and micro-cultural specifics to forecast traditional marital compatibility.",
+                    text = "Demo only: this simple location-based illustration is not AI or a reliable measure of compatibility. Do not use it for real decisions.",
                     fontSize = 12.sp,
                     color = SageText,
                     lineHeight = 16.sp
@@ -2294,7 +2287,7 @@ fun AICompatibilityScreen(
                 if (isCalculating) {
                     CircularProgressIndicator(color = Color(0xFF003731), modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("AI Sanskriti Matching Active...")
+                    Text("Calculating demo...")
                 } else {
                     Icon(imageVector = Icons.Default.Star, contentDescription = "Query")
                     Spacer(modifier = Modifier.width(8.dp))
@@ -2313,13 +2306,13 @@ fun AICompatibilityScreen(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "Consulting AI matchmaker...",
+                        text = "Calculating demo...",
                         fontWeight = FontWeight.Bold,
                         color = DeepTeal,
                         fontSize = 14.sp
                     )
                     Text(
-                        text = "Analyzing local traditions, panchayat distances, daily farming occupations, family backgrounds...",
+                        text = "Comparing the selected locations...",
                         fontSize = 12.sp,
                         color = SageText,
                         textAlign = TextAlign.Center,
@@ -2346,7 +2339,7 @@ fun AICompatibilityScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = "Sanskriti Compatibility Score",
+                            text = "Illustrative location score (not compatibility)",
                             fontWeight = FontWeight.Black,
                             fontSize = 14.sp,
                             color = DeepTeal
@@ -2381,7 +2374,7 @@ fun AICompatibilityScreen(
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
                         ) {
                             Text(
-                                text = if (isLiveAIUsed) "⚡ LIVE GEMINI-3.5 MATCH ENGINE" else "📡 LOCAL DEEP-GRID MATCH SIMULATOR",
+                                text = if (isLiveAIUsed) "⚡ LIVE GEMINI-3.5 MATCH ENGINE" else "LOCAL DEMO ONLY",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isLiveAIUsed) Color(0xFF047857) else SageText
@@ -2458,7 +2451,7 @@ fun AnalysisFactorCard(
 }
 
 // ==========================
-// BUSINESS LOGIC: GEMINI API CONNECTION & LOCAL MATCHMAKER
+// BUSINESS LOGIC: LOCAL MATCH DEMONSTRATION
 // ==========================
 
 data class MatchResult(
@@ -2469,147 +2462,37 @@ data class MatchResult(
     val isRealAI: Boolean
 )
 
-suspend fun querySanskritiMatch(
-    selectedA: Candidate,
-    selectedB: Candidate
-): MatchResult = withContext(Dispatchers.IO) {
-    val apiKey = BuildConfig.GEMINI_API_KEY
-    val isDemoKey = apiKey.isBlank() || apiKey == "MY_GEMINI_API_KEY"
+suspend fun querySanskritiMatch(selectedA: Candidate, selectedB: Candidate): MatchResult =
+    MatchResult(
+        calculateLocalScore(selectedA, selectedB),
+        getLocalFamilyMatch(selectedA, selectedB),
+        getLocalLifestyleMatch(selectedA, selectedB),
+        getLocalCultureMatch(selectedA, selectedB),
+        isRealAI = false
+    )
 
-    if (isDemoKey) {
-        // High fidelity local matching calculations representing rural matchmaking logic
-        val score = calculateLocalScore(selectedA, selectedB)
-        val familyVerdict = getLocalFamilyMatch(selectedA, selectedB)
-        val lifestyleVerdict = getLocalLifestyleMatch(selectedA, selectedB)
-        val cultureVerdict = getLocalCultureMatch(selectedA, selectedB)
-
-        // Artificially delay a tiny bit to make the loading feel realistic and authoritative
-        Thread.sleep(1200)
-
-        MatchResult(score, familyVerdict, lifestyleVerdict, cultureVerdict, isRealAI = false)
-    } else {
-        // Direct REST API calls to Google Gemini-3.5-Flash
-        try {
-            val url = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=$apiKey")
-            val conn = url.openConnection() as HttpURLConnection
-            conn.requestMethod = "POST"
-            conn.setRequestProperty("Content-Type", "application/json")
-            conn.doOutput = true
-
-            // Form prompt
-            val systemInstructions = "You are a traditional matchmaking advisor (Aguwa) from rural Bihar/UP with excellent understanding of modern professional and traditional farming backgrounds. Compare two candidate profiles for marital matchmaking. Return compatibility as JSON only: {\"score\":Int, \"family\":String, \"lifestyle\":String, \"culture\":String}. Keep family, lifestyle, culture brief (max 2 sentences) in English, rooting arguments in the candidates' context."
-
-            val candidateInfo = "Bride: Name ${selectedA.name}, Age ${selectedA.age}, Education ${selectedA.education}, Occupation ${selectedA.occupation}, Bio details: ${selectedA.bio}, Village ${selectedA.village} in Panchayat ${selectedA.panchayat}, Zila ${selectedA.zila}.\nGroom: Name ${selectedB.name}, Age ${selectedB.age}, Education ${selectedB.education}, Occupation ${selectedB.occupation}, Bio details: ${selectedB.bio}, Village ${selectedB.village} in Panchayat ${selectedB.panchayat}, Zila ${selectedB.zila}."
-
-            val jsonRequest = JSONObject().apply {
-                put("contents", org.json.JSONArray().put(
-                    JSONObject().put("parts", org.json.JSONArray().put(
-                        JSONObject().put("text", "$systemInstructions\n\nAnalyze candidates:\n$candidateInfo")
-                    ))
-                ))
-                put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
-            }
-
-            conn.outputStream.use { os ->
-                OutputStreamWriter(os, "UTF-8").use { writer ->
-                    writer.write(jsonRequest.toString())
-                    writer.flush()
-                }
-            }
-
-            val responseCode = conn.responseCode
-            if (responseCode == HttpURLConnection.HTTP_OK) {
-                val response = conn.inputStream.use { stream ->
-                    BufferedReader(InputStreamReader(stream, "UTF-8")).use { reader ->
-                        val text = StringBuilder()
-                        var line: String?
-                        while (reader.readLine().also { line = it } != null) {
-                            text.append(line)
-                        }
-                        text.toString()
-                    }
-                }
-
-                // Parse response
-                val jsonObject = JSONObject(response)
-                val candidatesArray = jsonObject.getJSONArray("candidates")
-                val textResponse = candidatesArray.getJSONObject(0)
-                    .getJSONObject("content")
-                    .getJSONArray("parts")
-                    .getJSONObject(0)
-                    .getString("text")
-
-                val cleanJson = JSONObject(textResponse.trim())
-                val score = cleanJson.getInt("score")
-                val family = cleanJson.getString("family")
-                val lifestyle = cleanJson.getString("lifestyle")
-                val culture = cleanJson.getString("culture")
-
-                MatchResult(score, family, lifestyle, culture, isRealAI = true)
-            } else {
-                // Network failed or unauthorized key -> Fallback to custom simulator
-                val score = calculateLocalScore(selectedA, selectedB)
-                MatchResult(score, "Service error fallback: Candidates share strong traditional joint family roots.", "Perfect educational pairing and livelihood balance computed locally.", "Direct village commute is ideal under panchayat grid.", isRealAI = false)
-            }
-        } catch (e: Exception) {
-            val score = calculateLocalScore(selectedA, selectedB)
-            MatchResult(score, "API Error fallback: Exceptional alignment on joint family customs and moral values.", "Highly balanced lifestyles, coordinating farming and community teaching schedules.", "Proximity of villages under Rohtas panchayats enables excellent logistical ease.", isRealAI = false)
-        }
-    }
-}
-
-// ==========================
-// LOCAL CORE MATCH SIMULATOR HELPER FUNCTIONS
-// ==========================
-
+// This is only an illustrative location overlap, not a compatibility prediction.
 fun calculateLocalScore(selectedA: Candidate, selectedB: Candidate): Int {
-    var score = 70 // Base points
-
-    // Same Caste? Traditional matchmaking gives emphasis (8 points)
-    if (selectedA.caste.lowercase() == selectedB.caste.lowercase()) {
-        score += 8
-    }
-
-    // Proximity logic: Same Panchayat or Zila?
-    if (selectedA.zila.lowercase() == selectedB.zila.lowercase()) {
-        score += 5
-        if (selectedA.prakhand.lowercase() == selectedB.prakhand.lowercase()) {
-            score += 5
-            if (selectedA.panchayat.lowercase() == selectedB.panchayat.lowercase()) {
-                score += 5
+    fun same(a: String, b: String) = a.isNotBlank() && a.trim().equals(b.trim(), ignoreCase = true)
+    var score = 0
+    if (same(selectedA.zila, selectedB.zila)) {
+        score += 25
+        if (same(selectedA.prakhand, selectedB.prakhand)) {
+            score += 25
+            if (same(selectedA.panchayat, selectedB.panchayat)) {
+                score += 25
+                if (same(selectedA.village, selectedB.village)) score += 25
             }
         }
     }
-
-    // Age difference check (Ideally 2-5 years)
-    val ageDiff = selectedB.age - selectedA.age
-    if (ageDiff in 2..5) {
-        score += 7
-    } else {
-        score -= 3
-    }
-
-    // Education alignment: Matching basic gradients
-    if (selectedA.education.contains("BA") && selectedB.education.contains("B.Sc")) {
-        score += 5
-    }
-
-    return score.coerceAtMost(99)
+    return score
 }
 
-fun getLocalFamilyMatch(selectedA: Candidate, selectedB: Candidate): String {
-    return "Excellent alignment on family codes. ${selectedA.name}'s principal father archetype coordinates perfectly with ${selectedB.name}'s retired registrar framework. Both families demonstrate high standing and deep roots in traditional community values."
-}
+fun getLocalFamilyMatch(selectedA: Candidate, selectedB: Candidate): String =
+    "Family compatibility cannot be inferred from these profiles. Discuss expectations directly."
 
-fun getLocalLifestyleMatch(selectedA: Candidate, selectedB: Candidate): String {
-    return "Pairing matches perfectly. Bride’s dedication to community education is highly complementary to Groom's agricultural development focus. Together they can manage an educated household centered on rural leadership and combined farming operations."
-}
+fun getLocalLifestyleMatch(selectedA: Candidate, selectedB: Candidate): String =
+    "Lifestyle compatibility has not been assessed. Discuss preferences directly."
 
-fun getLocalCultureMatch(selectedA: Candidate, selectedB: Candidate): String {
-    val syncLoc = selectedA.village == selectedB.village
-    return if (syncLoc) {
-        "Unbeatable geographically. Both candidates live in exact close vicinity of Panchayat ${selectedA.panchayat}, Rohtas. This prevents displacement of the bride and ensures immediate family support structures are maintained."
-    } else {
-        "Favorable regional commute. Panchayat ${selectedA.panchayat} (${selectedA.village}) has excellent transportation access to Panchayat ${selectedB.panchayat} (${selectedB.village}). High affinity in local traditions, temple gatherings, and regional social circles."
-    }
-}
+fun getLocalCultureMatch(selectedA: Candidate, selectedB: Candidate): String =
+    "The demo score compares location fields only; it does not measure culture or travel distance."

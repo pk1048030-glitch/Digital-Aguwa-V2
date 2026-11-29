@@ -38,7 +38,7 @@ object Localizer {
             "app_tagline" to "Matchmaking app for Tier-2/3 & Rural India",
             "mediator_dashboard" to "MEDIATOR DASHBOARD",
             "welcome_user" to "Namaste Pankaj!",
-            "welcome_sub" to "Traditional mediators represent integrity. Your community candidates rely on your verification to escape fraud profiles.",
+            "welcome_sub" to "Demo only: use fictional information. Profiles are temporary and not verified.",
             "managed" to "MANAGED",
             "profiles_unit" to "Profiles",
             "matches" to "MATCHES",
@@ -46,15 +46,15 @@ object Localizer {
             "community_aguwa" to "COMMUNITY AGUWA: Pankaj Kumar",
             "pancahyat_status" to "Panchayat: Konar (Rohtas)",
             "successful_matches_title" to "Successful Panchayat Matches",
-            "successful_matches_desc" to "Matches initiated and successfully completed via your mediator mediation this year.",
-            "three_matches" to "3 Matches",
+            "successful_matches_desc" to "This demo does not track completed matches.",
+            "three_matches" to "0 Matches",
             "register_new" to "REGISTER NEW COMMUNITY CANDIDATE",
             "add_candidate_action" to "Add Candidate Profile & Set Passcode",
-            "protocol_title" to "🛡️ Digital Aguwa Verification Protocol",
-            "protocol_desc" to "1. Verified profiles carry your recommendation seal, boosting matchmaking success by 85%.\n\n2. Secure the candidate's passcode strictly. It will only be revealed during physical rural meetups or trusted direct contacts.",
+            "protocol_title" to "Demo safety notice",
+            "protocol_desc" to "Demo only. The PIN is not a security mechanism. Do not enter real personal data.",
             "aguwa_cockpit" to "Aguwa Cockpit",
             "local_directory" to "Local Directory",
-            "sanskriti_ai" to "Sanskrit A.I.",
+            "sanskriti_ai" to "Demo Match",
             "login_title" to "Digital Aguwa Login",
             "login_sub" to "Rural India's Trust-Centered Matrimony Platform",
             "phone_lbl" to "Phone Number (User ID)",
@@ -101,7 +101,7 @@ object Localizer {
             "app_tagline" to "टियर-२/३ और ग्रामीण भारत के लिए वैवाहिक सेवा",
             "mediator_dashboard" to "मध्यस्थ डैशबोर्ड",
             "welcome_user" to "नमस्ते पंकज!",
-            "welcome_sub" to "पारंपरिक मध्यस्थ सत्यनिष्ठा का प्रतीक हैं। जालसाजी से बचने के लिए आपके समुदाय के उम्मीदवार आपके सत्यापन पर भरोसा करते हैं।",
+            "welcome_sub" to "केवल डेमो: असली व्यक्तिगत जानकारी न डालें। प्रोफाइल अस्थायी और असत्यापित हैं।",
             "managed" to "प्रबंधित",
             "profiles_unit" to "प्रोफाइल",
             "matches" to "सफल मिलान",
@@ -109,15 +109,15 @@ object Localizer {
             "community_aguwa" to "सामुदायिक अगुआ: पंकज कुमार",
             "pancahyat_status" to "पंचायत: कोनार (रोहतास)",
             "successful_matches_title" to "सफल पंचायत संबंध मिलान",
-            "successful_matches_desc" to "इस वर्ष आपकी मध्यस्थता के माध्यम से शुरू और सफलतापूर्वक संपन्न हुए मिलान।",
-            "three_matches" to "3 संबंध",
+            "successful_matches_desc" to "यह डेमो पूर्ण मिलान रिकॉर्ड नहीं करता।",
+            "three_matches" to "0 संबंध",
             "register_new" to "नया सामुदायिक उम्मीदवार पंजीकृत करें",
             "add_candidate_action" to "उम्मीदवार प्रोफाइल जोड़ें और पासकोड सेट करें",
-            "protocol_title" to "🛡️ डिजिटल अगुआ सत्यापन प्रोटोकॉल",
-            "protocol_desc" to "1. सत्यापित प्रोफाइल आपकी सिफारिश की मुहर वहन करती हैं, जिससे सफलता की दर ८५% बढ़ जाती है।\n\n2. उम्मीदवार का पासकोड पूरी तरह से गुप्त रखें। यह केवल प्रत्यक्ष संपर्क के समय विश्वसनीय सुयोग्य वर/वधू को प्रकट होगा।",
+            "protocol_title" to "डेमो सुरक्षा सूचना",
+            "protocol_desc" to "केवल डेमो। PIN सुरक्षित नहीं है। असली व्यक्तिगत जानकारी न डालें।",
             "aguwa_cockpit" to "अगुआ कॉकपिट",
             "local_directory" to "स्थानीय निर्देशिका",
-            "sanskriti_ai" to "संस्कृति ए.आई.",
+            "sanskriti_ai" to "डेमो मिलान",
             "login_title" to "डिजिटल अगुआ लॉगिन",
             "login_sub" to "ग्रामीण भारत का विश्वास-केंद्रित वैवाहिक मंच",
             "phone_lbl" to "फोन नंबर (यूज़र आईडी)",
@@ -284,20 +284,12 @@ fun LoginScreen(
                             if (phone.isBlank() || password.isBlank()) {
                                 Toast.makeText(context, "Please fill in all blanks!", Toast.LENGTH_SHORT).show()
                             } else {
-                                val userRecord = registeredUsers[phone]
+                                val userRecord = registeredUsers[phone.trim()]
                                 if (userRecord != null && userRecord.second == password) {
                                     Toast.makeText(context, "Welcome back, ${userRecord.first}!", Toast.LENGTH_SHORT).show()
                                     onLoginSuccess(phone, userRecord.first)
                                 } else {
-                                    // For testing simplicity and robust fallback:
-                                    // If user inputs standard placeholder name, or any default credentials write a nice fallback
-                                    if (phone == "9631252114" || phone == "9931288471" || phone == "8291422019" || password == "password") {
-                                        val testName = if (phone == "9631252114") "Pankaj Kumar" else "Pankaj"
-                                        Toast.makeText(context, "Welcome back Pankaj!", Toast.LENGTH_SHORT).show()
-                                        onLoginSuccess(phone, testName)
-                                    } else {
-                                        Toast.makeText(context, "Incorrect Credentials! Hint: Use any ID with password 'password'", Toast.LENGTH_LONG).show()
-                                    }
+                                    Toast.makeText(context, "Incorrect credentials", Toast.LENGTH_LONG).show()
                                 }
                             }
                         },
@@ -308,7 +300,7 @@ fun LoginScreen(
                         shape = RoundedCornerShape(25.dp),
                         border = BorderStroke(1.dp, DeepTeal.copy(alpha = 0.2f))
                     ) {
-                        Text("Login secure 🔐", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text("Log in to demo", fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -335,7 +327,7 @@ fun LoginScreen(
                 modifier = Modifier.padding(horizontal = 12.dp)
             ) {
                 Text(
-                    text = "💡 For Evaluator Testing:\nUse Phone: 9631252114 and Password: password to login directly or sign up a new account.",
+                    text = "DEMO ONLY. Do not enter real personal information. Accounts and profiles exist only in memory and disappear when the app closes. Demo login: 9631252114 / password.",
                     fontSize = 12.sp,
                     color = SageText,
                     lineHeight = 16.sp,
@@ -354,7 +346,7 @@ fun LoginScreen(
 fun RegistrationScreen(
     onNavigateToLogin: () -> Unit,
     onRegisterSuccess: (userId: String, name: String) -> Unit,
-    onRegisterUser: (phone: String, name: String, pass: String) -> Unit
+    onRegisterUser: (phone: String, name: String, pass: String) -> Boolean
 ) {
     val scrollState = rememberScrollState()
     val context = LocalContext.current
@@ -380,7 +372,6 @@ fun RegistrationScreen(
 
     // Security Detail
     var password by remember { mutableStateOf("") }
-    var privacyPasscode by remember { mutableStateOf("") }
 
     Box(
         modifier = Modifier
@@ -404,7 +395,7 @@ fun RegistrationScreen(
             )
 
             Text(
-                text = "Register with hyper-local panchayat coordinates to prevent marriage fraud and secure candidate privacy.",
+                text = "Demo registration only. Do not enter real personal data. Only name, phone and password are kept temporarily; other fields are not saved.",
                 fontSize = 12.sp,
                 color = SageText,
                 textAlign = TextAlign.Center,
@@ -627,7 +618,7 @@ fun RegistrationScreen(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Create Login Password") },
+                        label = { Text("Create demo password (not secure)") },
                         placeholder = { Text("Use minimum 6 letters") },
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
@@ -635,28 +626,22 @@ fun RegistrationScreen(
                         shape = RoundedCornerShape(8.dp)
                     )
 
-                    OutlinedTextField(
-                        value = privacyPasscode,
-                        onValueChange = { privacyPasscode = it },
-                        label = { Text("Set a 4-Digit Privacy Passcode") },
-                        placeholder = { Text("e.g. 9631") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        shape = RoundedCornerShape(8.dp)
-                    )
+                    Text("Demo account details are temporary. Other registration fields are not saved.", color = SageText, fontSize = 12.sp)
                 }
             }
 
             // Buttons Block
             Button(
                 onClick = {
-                    if (name.isBlank() || phone.isBlank() || password.isBlank() || privacyPasscode.isBlank()) {
-                        Toast.makeText(context, "Full Name, Phone ID, Password, and 4-Digit Passcode are MANDATORY!", Toast.LENGTH_LONG).show()
+                    val normalizedPhone = phone.trim()
+                    val error = validateRegistration(name, normalizedPhone, password)
+                    if (error != null) {
+                        Toast.makeText(context, error, Toast.LENGTH_LONG).show()
+                    } else if (!onRegisterUser(normalizedPhone, name.trim(), password)) {
+                        Toast.makeText(context, "This phone number is already registered", Toast.LENGTH_LONG).show()
                     } else {
-                        onRegisterUser(phone, name, password)
-                        Toast.makeText(context, "Account Successfully Created, Namaste $name!", Toast.LENGTH_SHORT).show()
-                        onRegisterSuccess(phone, name)
+                        Toast.makeText(context, "Demo account created for this session", Toast.LENGTH_SHORT).show()
+                        onRegisterSuccess(normalizedPhone, name.trim())
                     }
                 },
                 modifier = Modifier
@@ -726,7 +711,7 @@ fun LanguageSelectionScreen(
             )
 
             Text(
-                text = "Please select your preferred language for the Digital Aguwa application dashboard and regional matrimonial files.",
+                text = "Choose a language for the dashboard. Some screens are currently available only in English.",
                 fontSize = 14.sp,
                 color = SageText,
                 textAlign = TextAlign.Center,
